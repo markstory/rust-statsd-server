@@ -4,7 +4,7 @@ version = "0.1.1"
 authors = ["Mark Story <mark@mark-story.com>"]
 
 [dependencies]
-docopt = "^0.8"
+docopt = "^1.1.1"
 serde_derive = "^1.0.8"
 serde = "^1.0.8"
-time = "^0.1"
+time = "^0.3"
