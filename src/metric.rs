@@ -26,7 +26,7 @@ impl fmt::Debug for MetricKind {
 #[derive(Debug)]
 pub enum ParseError {
     // Error message, column
-    SyntaxError(&'static str, usize),
+    SyntaxError(String, usize),
 }
 
 
@@ -68,7 +68,7 @@ impl Metric {
             }
         }
         if results.len() == 0 {
-            return Err(ParseError::SyntaxError("No metrics found", 0));
+            return Err(ParseError::SyntaxError("No metrics found".to_owned(), 0));
         }
         Ok(results)
     }
@@ -87,7 +87,7 @@ impl Metric {
             _ => "",
         };
         if name.is_empty() {
-            return Err(ParseError::SyntaxError("Metrics require a name.", idx));
+            return Err(ParseError::SyntaxError("Metrics require a name.".to_owned(), idx));
         }
 
         // Get the float val
@@ -97,7 +97,7 @@ impl Metric {
                 idx += pos + 1;
                 line[start..idx - 1].parse::<f64>().ok().unwrap()
             }
-            _ => return Err(ParseError::SyntaxError("Metrics require a value.", idx)),
+            _ => return Err(ParseError::SyntaxError("Metrics require a value.".to_owned(), idx)),
         };
         let kind_name = match line[idx..].find('|') {
             Some(pos) => {
@@ -123,7 +123,7 @@ impl Metric {
                 };
                 MetricKind::Counter(rate)
             }
-            _ => return Err(ParseError::SyntaxError("Unknown metric type.", idx)),
+            _ => return Err(ParseError::SyntaxError("Unknown metric type.".to_owned(), idx)),
         };
         Ok(Metric::new(name, value, kind))
     }

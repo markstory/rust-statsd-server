@@ -69,7 +69,7 @@ fn main() {
     loop {
         let result = match event_recv.recv() {
             Ok(res) => res,
-            Err(e) => panic!(format!("Event channel has hung up: {:?}", e)),
+            Err(e) => panic!("Event channel has hung up: {:?}", e),
         };
 
         match result {

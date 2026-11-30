@@ -19,8 +19,8 @@ pub fn factory(console: &bool,
                graphite: &bool,
                graphite_host: &str,
                graphite_port: &u16)
-               -> Box<[Box<Backend>]> {
-    let mut backends: Vec<Box<Backend>> = Vec::with_capacity(2);
+               -> Box<[Box<dyn Backend>]> {
+    let mut backends: Vec<Box<dyn Backend>> = Vec::with_capacity(2);
     if *console {
         backends.push(Box::new(console::Console::new()));
     }
