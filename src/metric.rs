@@ -46,8 +46,8 @@ impl Metric {
     pub fn new<S: Into<String>>(name: S, value: f64, kind: MetricKind) -> Metric {
         Metric {
             name: name.into(),
-            value: value,
-            kind: kind,
+            value,
+            kind,
         }
     }
 
@@ -67,7 +67,7 @@ impl Metric {
                 Err(e) => return Err(e),
             }
         }
-        if results.len() == 0 {
+        if results.is_empty() {
             return Err(ParseError::SyntaxError("No metrics found".to_owned(), 0));
         }
         Ok(results)

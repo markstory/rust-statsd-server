@@ -18,14 +18,14 @@ pub fn exec(stream: TcpStream, buckets: &mut Buckets) {
                             .next()
                             .unwrap_or("")
                             .to_lowercase();
-        let mut writer = reader.get_mut();
+        let writer = reader.get_mut();
         let mut out = String::new();
 
         // Trigger Deref<Target = str>
         match &*command {
             "help" => {
                 out.push_str("Statsd Admin Console:\n");
-                out.push_str("\n");
+                out.push('\n');
                 out.push_str("Available commands:\n");
                 out.push_str("stats    - print server stats.\n");
                 out.push_str("counters - print counter data.\n");
@@ -36,26 +36,26 @@ pub fn exec(stream: TcpStream, buckets: &mut Buckets) {
             }
             "stats" => {
                 let uptime = (time::get_time() - buckets.start_time()).num_seconds();
-                write!(out, "uptime: {} seconds\n", uptime).unwrap();
-                write!(out, "bad_messages: {}\n", buckets.bad_messages()).unwrap();
-                write!(out, "total_messages: {}\n", buckets.total_messages()).unwrap();
-                write!(out, "END\n\n").unwrap();
+                writeln!(out, "uptime: {} seconds", uptime).unwrap();
+                writeln!(out, "bad_messages: {}", buckets.bad_messages()).unwrap();
+                writeln!(out, "total_messages: {}", buckets.total_messages()).unwrap();
+                writeln!(out, "END\n").unwrap();
             }
             "counters" => {
                 for (key, value) in buckets.counters().iter() {
-                    write!(out, " {}: {}\n", key, value).unwrap();
+                    writeln!(out, " {}: {}", key, value).unwrap();
                 }
-                write!(out, "END\n\n").unwrap();
+                writeln!(out, "END\n").unwrap();
             }
             "gauges" => {
                 for (key, value) in buckets.gauges().iter() {
-                    write!(out, " {}: {}\n", key, value).unwrap();
+                    writeln!(out, " {}: {}", key, value).unwrap();
                 }
-                write!(out, "END\n\n").unwrap();
+                writeln!(out, "END\n").unwrap();
             }
             "timers" => {
                 for (key, value) in buckets.timers().iter() {
-                    write!(out, " {}: {:?}\n", key, value).unwrap();
+                    writeln!(out, " {}: {:?}", key, value).unwrap();
                 }
                 write!(out, "END\n\n").unwrap();
             }
@@ -65,17 +65,17 @@ pub fn exec(stream: TcpStream, buckets: &mut Buckets) {
             }
             "clear" => {
                 buckets.reset();
-                write!(out, "Timers, counters and internal stats cleared.\n").unwrap();
+                writeln!(out, "Timers, counters and internal stats cleared.").unwrap();
             }
             "" => {
                 // continue.
             }
             x => {
-                write!(out, "ERROR - unknown command `{}`\n", x).unwrap();
+                writeln!(out, "ERROR - unknown command `{}`", x).unwrap();
             }
         }
-        if out.len() > 0 {
-            let _ = writer.write(&out.as_bytes());
+        if !out.is_empty() {
+            let _ = writer.write(out.as_bytes());
             let _ = writer.flush();
         }
     }

@@ -32,7 +32,6 @@ pub struct Args {
     pub flag_graphite: bool,
     pub flag_graphite_port: u16,
     pub flag_graphite_host: String,
-    pub flag_help: bool,
 }
 
 pub fn parse_args() -> Args {
