@@ -83,22 +83,22 @@ fn main() {
 
             server::Event::UdpMessage(buf) => {
                 // Create the metric and push it into the buckets.
-                str::from_utf8(&buf)
+                let _ = str::from_utf8(&buf)
                     .map(|val| {
-                        metric::Metric::parse(&val)
-                            .and_then(|metrics| {
+                        metric::Metric::parse(val)
+                            .map(|metrics| {
                                 for metric in metrics.iter() {
-                                    buckets.add(&metric);
+                                    buckets.add(metric);
                                 }
-                                Ok(metrics.len())
                             })
-                            .or_else(|err| {
+                            .map_err(|err| {
                                 buckets.add_bad_message();
-                                Err(err)
+                                println!("Invalid metric: {}", err);
                             })
-                            .ok();
-                    })
-                    .ok();
+                    }).map_err(|_err| {
+                        // non-utf8 data is also a bad message.
+                        buckets.add_bad_message();
+                    });
             }
 
             server::Event::TcpMessage(stream) => {
