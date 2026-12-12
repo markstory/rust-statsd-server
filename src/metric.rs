@@ -29,6 +29,14 @@ pub enum ParseError {
     SyntaxError(String, usize),
 }
 
+impl fmt::Display for ParseError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ParseError::SyntaxError(msg, col) => write!(f, "{}: {}", msg, col)
+        }
+    }
+}
+
 
 /// Metric value objects.
 ///
