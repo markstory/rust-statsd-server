@@ -5,7 +5,7 @@
 
 use docopt::Docopt;
 
-static USAGE: &'static str = "
+static USAGE: &str = "
 Usage: statsd [options]
        statsd --help
 
