@@ -1,7 +1,6 @@
-use super::buckets::Buckets;
-use super::metric::{Metric, MetricKind};
+use crate::buckets::Buckets;
+use crate::metric::{Metric, MetricKind};
 use std::collections::HashMap;
-use time;
 
 /// Creates derived values from metric data.
 ///

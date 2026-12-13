@@ -4,6 +4,7 @@
 //! the server can consume and use as configuration data.
 
 use docopt::Docopt;
+use serde::Deserialize;
 
 static USAGE: &str = "
 Usage: statsd [options]

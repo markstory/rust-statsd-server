@@ -1,5 +1,4 @@
-use buckets::Buckets;
-use time;
+use crate::buckets::Buckets;
 use std::net::TcpStream;
 use std::io::{BufReader, BufRead, Write};
 use std::fmt::Write as fmtWrite;

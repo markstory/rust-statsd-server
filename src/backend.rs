@@ -1,6 +1,6 @@
-use buckets::Buckets;
-use backends::console;
-use backends::graphite;
+use crate::buckets::Buckets;
+use crate::backends::console;
+use crate::backends::graphite;
 
 /// Defines the interface that backends use to publish
 /// metrics to their storage system.

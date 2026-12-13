@@ -4,9 +4,8 @@
 //! each set of metrics received by clients.
 
 use std::collections::HashMap;
-use super::metric::{Metric, MetricKind};
-use super::metric_processor;
-use time;
+use crate::metric::{Metric, MetricKind};
+use crate::metric_processor;
 
 
 /// Buckets stores all metrics until they are flushed.

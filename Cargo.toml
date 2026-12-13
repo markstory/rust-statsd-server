@@ -2,6 +2,7 @@
 name = "statsd"
 version = "0.1.1"
 authors = ["Mark Story <mark@mark-story.com>"]
+edition = "2024"
 
 [dependencies]
 docopt = "^1.1.1"

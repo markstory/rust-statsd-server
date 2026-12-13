@@ -1,14 +1,6 @@
-#[macro_use]
-extern crate serde_derive;
-
-extern crate serde;
-extern crate time;
-extern crate docopt;
-
 use std::thread;
 use std::sync::mpsc::channel;
 use std::str;
-
 
 // Local module imports.
 mod metric;
