@@ -143,7 +143,7 @@ impl Metric {
 //
 #[cfg(test)]
 mod tests {
-    use metric::{Metric, MetricKind};
+    use crate::metric::{Metric, MetricKind};
     use std::collections::HashMap;
 
     #[test]
