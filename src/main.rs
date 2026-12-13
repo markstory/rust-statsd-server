@@ -13,16 +13,21 @@ mod metric_processor;
 mod backends {
     pub mod console;
     pub mod graphite;
+    pub mod file;
 }
 
 
 fn main() {
     let args = cli::parse_args();
 
-    let mut backends = backend::factory(&args.flag_console,
-                                        &args.flag_graphite,
-                                        &args.flag_graphite_host,
-                                        &args.flag_graphite_port);
+    let mut backends = backend::factory(
+        &args.flag_console,
+        &args.flag_graphite,
+        &args.flag_file,
+        &args.flag_graphite_host,
+        &args.flag_graphite_port,
+        &args.flag_file_path,
+    );
 
     let (event_send, event_recv) = channel();
     let flush_send = event_send.clone();
