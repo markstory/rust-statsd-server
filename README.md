@@ -43,23 +43,27 @@ On each flush interval event, derived metrics for timers are calculated. This
 duration is tracked as `statsd.processing_time`. You can use this metric to
 track how long statsd is spending generating derived metrics.
 
-## Enabling the console or graphite backends
+## Enabling backends
 
 By default no backends are enabled. In this mode the statsd server doesn't do
 that much. To enable one or both backends use the CLI flags:
 
 ```
---console             Enable the console backend.
---graphite            Enable the graphite backend.
+--console    Enable the console backend.
+--graphite   Enable the graphite backend.
+--file       Enable the file backend.
 ```
 
-The graphite backend has additional options for defining where graphite/carbon
-runs:
+The console backend simply emits all metrics to stdout. The graphite backend has
+additional options for defining where graphite/carbon runs:
 
 ```
 --graphite-port=<p>   The port graphite/carbon is running on. [default: 2003].
 --graphite-host=<p>   The host graphite/carbon is running on. [default: 127.0.0.1]
 ```
+
+The file backend takes a path to save metrics into. Metrics are saved as newline 
+separated values. Each line contains comma separated fields for timestamp, metric and value.
 
 ## Internal metrics
 
