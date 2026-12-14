@@ -1,6 +1,6 @@
 import socket
 import subprocess
-from typing import Callable
+from typing import Callable, Generator
 import pytest
 import os
 import os.path
@@ -10,20 +10,24 @@ type ServerProcess = subprocess.Popen
 type ClientSend = Callable[[bytes|str], None]
 
 @pytest.fixture
-def console_server(request):
+def console_server(request) -> Generator[ServerProcess, None, None]:
     """
     Run the statsd server in a subprocess.
     """
-    return run_server(interval='1')
+    server = run_server(interval=1)
+    yield server
+    server.kill()
 
 
 @pytest.fixture
-def admin_server(request) -> ServerProcess:
+def admin_server(request) -> Generator[ServerProcess, None, None]:
     """
     Run the statsd server in a subprocess
     with a slow flush interval
     """
-    return run_server(interval=10000)
+    server = run_server(interval=10000)
+    yield server
+    server.kill()
 
 
 def run_server(interval: int = 1) -> ServerProcess:
@@ -42,7 +46,7 @@ def run_server(interval: int = 1) -> ServerProcess:
 
 
 @pytest.fixture
-def client() -> ClientSend:
+def client() -> Generator[ClientSend, None, None]:
     """
     Get a client stub that can be used
     to push metrics to the server.
@@ -58,18 +62,21 @@ def client() -> ClientSend:
         if isinstance(msg, str):
             msg = msg.encode()
         sock.sendall(msg)
-    return send
+    yield send
+    sock.close()
 
 
 @pytest.fixture
-def admin_client() -> TcpClient:
+def admin_client() -> Generator[TcpClient, None, None]:
     """
     Get a client that connects
     to the management port.
     """
     host = '127.0.0.1'
     port = 8126
-    return TcpClient(host, port)
+    client = TcpClient(host, port)
+    yield client
+    client.close()
 
 
 class TcpClient(object):
@@ -89,8 +96,8 @@ class TcpClient(object):
             message = message.encode()
         self.sock.send(message)
 
-    def read(self, length: int = 1024) -> bytes:
-        return self.sock.recv(length)
+    def read(self, length: int = 1024) -> str:
+        return self.sock.recv(length).decode('utf8')
 
     def close(self) -> None:
         self.sock.close()

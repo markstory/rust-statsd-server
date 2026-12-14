@@ -1,8 +1,9 @@
-import pytest
 import time
 
+from .conftest import ClientSend, TcpClient, ServerProcess
 
-def test_admin_help(admin_client, admin_server):
+
+def test_admin_help(admin_client: TcpClient, admin_server: ServerProcess):
     time.sleep(1)
     admin_client.connect()
     admin_client.write('help\n')
@@ -12,10 +13,9 @@ def test_admin_help(admin_client, admin_server):
     assert 'Admin Console' in output
     assert 'quit' in output
     assert 'stats' in output
-    admin_server.kill()
 
 
-def test_admin_timers(admin_client, client, admin_server):
+def test_admin_timers(admin_client: TcpClient, client: ClientSend, admin_server: ServerProcess):
     time.sleep(1)
     client('some.metric:1.50|c')
 
@@ -24,4 +24,3 @@ def test_admin_timers(admin_client, client, admin_server):
     output = admin_client.read()
 
     assert 'some.metric' in output
-    admin_server.kill()
