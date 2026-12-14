@@ -5,6 +5,9 @@ import pytest
 import os
 import os.path
 
+# Make typehints easier in tests.
+type ServerProcess = subprocess.Popen
+type ClientSend = Callable[[bytes|str], None]
 
 @pytest.fixture
 def console_server(request):
@@ -15,7 +18,7 @@ def console_server(request):
 
 
 @pytest.fixture
-def admin_server(request) -> subprocess.Popen:
+def admin_server(request) -> ServerProcess:
     """
     Run the statsd server in a subprocess
     with a slow flush interval
@@ -23,7 +26,7 @@ def admin_server(request) -> subprocess.Popen:
     return run_server(interval=10000)
 
 
-def run_server(interval: int = 1) -> subprocess.Popen:
+def run_server(interval: int = 1) -> ServerProcess:
     executable = os.path.join(
         os.path.dirname(__file__),
         '..',
@@ -39,7 +42,7 @@ def run_server(interval: int = 1) -> subprocess.Popen:
 
 
 @pytest.fixture
-def client() -> Callable[[bytes|str], None]:
+def client() -> ClientSend:
     """
     Get a client stub that can be used
     to push metrics to the server.

@@ -1,7 +1,9 @@
 import time
 
+from .conftest import ClientSend, ServerProcess
 
-def test_console_output(client, console_server):
+
+def test_console_output(client: ClientSend, console_server: ServerProcess):
     time.sleep(1)
     client('some.metric:1.23|c')
     time.sleep(2)
