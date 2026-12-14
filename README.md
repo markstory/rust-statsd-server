@@ -1,6 +1,6 @@
 # Rust Statsd Server
 
-[![Build Status](https://travis-ci.org/markstory/rust-statsd-server.svg?branch=master)](https://travis-ci.org/markstory/rust-statsd-server)
+[![CI](https://github.com/markstory/rust-statsd-server/actions/workflows/ci.yml/badge.svg)](https://github.com/markstory/rust-statsd-server/actions/workflows/ci.yml)
 
 This is a statsd server implementation written in rust. It aims to be as
 compatible as possible with etsy/statsd.
