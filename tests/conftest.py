@@ -1,5 +1,6 @@
 import socket
 import subprocess
+from typing import Callable
 import pytest
 import os
 import os.path
@@ -14,20 +15,20 @@ def console_server(request):
 
 
 @pytest.fixture
-def admin_server(request):
+def admin_server(request) -> subprocess.Popen:
     """
     Run the statsd server in a subprocess
     with a slow flush interval
     """
-    return run_server(interval='10000')
+    return run_server(interval=10000)
 
 
-def run_server(interval=1):
+def run_server(interval: int = 1) -> subprocess.Popen:
     executable = os.path.join(
         os.path.dirname(__file__),
         '..',
         'target/debug/statsd')
-    command = [executable, '--console', '--flush-interval', interval]
+    command = [executable, '--console', '--flush-interval', str(interval)]
     process = subprocess.Popen(
         command,
         stdin=subprocess.PIPE,
@@ -38,7 +39,7 @@ def run_server(interval=1):
 
 
 @pytest.fixture
-def client():
+def client() -> Callable[[bytes|str], None]:
     """
     Get a client stub that can be used
     to push metrics to the server.
@@ -49,13 +50,16 @@ def client():
         socket.AF_INET,
         socket.SOCK_DGRAM)
     sock.connect((host, port))
-    def send(msg):
+
+    def send(msg: bytes | str) -> None:
+        if isinstance(msg, str):
+            msg = msg.encode()
         sock.sendall(msg)
     return send
 
 
 @pytest.fixture
-def admin_client():
+def admin_client() -> TcpClient:
     """
     Get a client that connects
     to the management port.
@@ -66,7 +70,7 @@ def admin_client():
 
 
 class TcpClient(object):
-    def __init__(self, host, port):
+    def __init__(self, host: str, port: int) -> None:
         sock = socket.socket(
             socket.AF_INET,
             socket.SOCK_STREAM)
@@ -74,14 +78,16 @@ class TcpClient(object):
         self.host = host
         self.port = port
 
-    def connect(self):
+    def connect(self) -> None:
         self.sock.connect((self.host, self.port))
 
-    def write(self, message):
+    def write(self, message: str | bytes) -> None:
+        if isinstance(message, str):
+            message = message.encode()
         self.sock.send(message)
 
-    def read(self, length=1024):
+    def read(self, length: int = 1024) -> bytes:
         return self.sock.recv(length)
 
-    def close(self):
+    def close(self) -> None:
         self.sock.close()
