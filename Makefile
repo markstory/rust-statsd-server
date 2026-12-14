@@ -1,4 +1,5 @@
 .ONESHELL:
+.DELETE_ON_ERROR:
 .PHONY: install test test_unit test_integration
 
 ENV=env
