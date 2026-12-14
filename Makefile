@@ -1,7 +1,13 @@
+.ONESHELL:
 .PHONY: install test test_unit test_integration
 
 ENV=env
 DIST=./dist/
+
+clean:
+	cargo clean
+	rm -rf test/.venv
+.PHONY: clean
 
 dist:
 	mkdir -p $(DIST)
