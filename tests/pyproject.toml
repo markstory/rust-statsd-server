@@ -1,8 +1,12 @@
 [project]
-name = "rust-statsd-server-tests"
+name = "tests"
 version = "0.0.1"
 requires-python = ">3.14,<4.0.0"
 
 dependencies = [
     "pytest",
+    "ty",
 ]
+
+[tool.ty.environment]
+root = [".."]

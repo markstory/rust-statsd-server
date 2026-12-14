@@ -1,6 +1,6 @@
 import time
 
-from .conftest import ClientSend, TcpClient, ServerProcess
+from tests.conftest import ClientSend, TcpClient, ServerProcess
 
 
 def test_admin_help(admin_client: TcpClient, admin_server: ServerProcess):

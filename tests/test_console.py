@@ -1,6 +1,6 @@
 import time
 
-from .conftest import ClientSend, ServerProcess
+from tests.conftest import ClientSend, ServerProcess
 
 
 def test_console_output(client: ClientSend, console_server: ServerProcess):
