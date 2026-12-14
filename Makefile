@@ -61,8 +61,8 @@ format-rs: ## Run style and lint fixing for rust (clippy, fmt)
 	cargo clippy --all-targets --all-features --no-deps --fix --allow-dirty --allow-staged -- -D warnings
 .PHONY: format-rs
 
-format-py: install-py ## Run style fixing for py (ruff --fix)
-	cd taskturbine-python && uv run ruff format .
+format-py: ## Run style fixing for py (ruff --fix)
+	cd tests && uv run ruff format .
 .PHONY: format-rs
 
 # Tests

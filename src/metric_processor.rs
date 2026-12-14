@@ -51,7 +51,7 @@ pub fn process(buckets: &mut Buckets) {
 /// Extract the value at the given percentile.
 /// If vector has an even length, two values will be
 /// averaged together.
-fn percentile(values: &Vec<f64>, tile: f64) -> f64 {
+fn percentile(values: &[f64], tile: f64) -> f64 {
     let len = values.len() as f64;
     let index = (len * tile) as usize;
     if values.len().is_multiple_of(2) {

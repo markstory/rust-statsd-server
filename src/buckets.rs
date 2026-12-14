@@ -150,7 +150,6 @@ impl Buckets {
 mod test {
     use super::super::metric::{Metric, MetricKind};
     use super::*;
-    
 
     #[test]
     fn test_bad_messages() {

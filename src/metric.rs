@@ -233,14 +233,16 @@ mod tests {
 
     #[test]
     fn test_metric_invalid() {
-        let invalid = ["",
+        let invalid = [
+            "",
             "metric",
             "metric|11:",
             "metric|12",
             "metric:13|",
             "metric:14|c@1",
             ":|@",
-            ":1.0|c"];
+            ":1.0|c",
+        ];
         for input in invalid.iter() {
             println!("{:?}", input);
             let result = Metric::parse(input);
