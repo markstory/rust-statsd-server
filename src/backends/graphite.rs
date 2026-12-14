@@ -1,17 +1,15 @@
 use super::super::backend::Backend;
 use super::super::buckets::Buckets;
-use std::net::{Ipv4Addr, SocketAddrV4, TcpStream};
-use std::str::FromStr;
 use std::fmt::Write;
 use std::io::Write as IoWrite;
+use std::net::{Ipv4Addr, SocketAddrV4, TcpStream};
+use std::str::FromStr;
 use time;
-
 
 #[derive(Debug)]
 pub struct Graphite {
     addr: SocketAddrV4,
 }
-
 
 impl Graphite {
     /// Create a Graphite formatter
@@ -33,16 +31,20 @@ impl Graphite {
         let start = time::get_time().sec;
         let mut stats = String::new();
 
-        writeln!(stats,
-               "statsd.bad_messages {} {}",
-               buckets.bad_messages(),
-               start)
-            .unwrap();
-        writeln!(stats,
-               "statsd.total_messages {} {}",
-               buckets.total_messages(),
-               start)
-            .unwrap();
+        writeln!(
+            stats,
+            "statsd.bad_messages {} {}",
+            buckets.bad_messages(),
+            start
+        )
+        .unwrap();
+        writeln!(
+            stats,
+            "statsd.total_messages {} {}",
+            buckets.total_messages(),
+            start
+        )
+        .unwrap();
 
         for (key, value) in buckets.counters().iter() {
             writeln!(stats, "{} {} {} ", key, value, start).unwrap();
@@ -60,7 +62,6 @@ impl Graphite {
     }
 }
 
-
 impl Backend for Graphite {
     fn flush_buckets(&mut self, buckets: &Buckets) {
         let stats = self.format_stats(buckets);
@@ -70,11 +71,10 @@ impl Backend for Graphite {
     }
 }
 
-
 #[cfg(test)]
 mod test {
-    use super::super::super::metric::{Metric, MetricKind};
     use super::super::super::buckets::Buckets;
+    use super::super::super::metric::{Metric, MetricKind};
     use super::super::super::metric_processor::process;
     use super::*;
 

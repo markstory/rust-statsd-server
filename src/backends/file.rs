@@ -1,14 +1,13 @@
-use std::fs;
-use std::io::Write;
 use crate::backend::Backend;
 use crate::buckets::Buckets;
+use std::fs;
+use std::io::Write;
 use time;
 
 #[derive(Debug)]
 pub struct File {
     file_path: String,
 }
-
 
 impl File {
     /// Create a Console formatter that prints to stdout
@@ -27,7 +26,6 @@ impl File {
 fn fmt_line(now: &time::Timespec, key: &str, value: &f64) -> String {
     format!("{:?},{},{}", now, key, value)
 }
-
 
 impl Backend for File {
     fn flush_buckets(&mut self, buckets: &Buckets) {

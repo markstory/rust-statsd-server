@@ -1,8 +1,7 @@
+use std::net::{Ipv4Addr, SocketAddrV4, TcpListener, TcpStream, UdpSocket};
 use std::sync::mpsc::Sender;
-use std::net::{Ipv4Addr, TcpStream, TcpListener, UdpSocket, SocketAddrV4};
 use std::thread::sleep;
 use std::time::Duration;
-
 
 /// Acceptable event types.
 ///
@@ -11,7 +10,6 @@ pub enum Event {
     TcpMessage(TcpStream),
     TimerFlush,
 }
-
 
 /// Setup the UDP socket that listens for metrics and
 /// publishes them into the bucket storage.
@@ -41,7 +39,6 @@ pub fn admin_server(chan: Sender<Event>, port: u16, host: &str) {
         }
     }
 }
-
 
 /// Publishes an event on the channel every interval
 ///

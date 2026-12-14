@@ -3,10 +3,9 @@
 //! Each bucket contains a set of hashmaps containing
 //! each set of metrics received by clients.
 
-use std::collections::HashMap;
 use crate::metric::{Metric, MetricKind};
 use crate::metric_processor;
-
+use std::collections::HashMap;
 
 /// Buckets stores all metrics until they are flushed.
 pub struct Buckets {
@@ -63,13 +62,13 @@ impl Buckets {
         match value.kind {
             MetricKind::Counter(rate) => {
                 let counter = self.counters.entry(name).or_insert(0.0);
-                *counter = *counter + value.value * (1.0 / rate);
+                *counter += value.value * (1.0 / rate);
             }
             MetricKind::Gauge => {
                 self.gauges.insert(name, value.value);
             }
             MetricKind::Timer => {
-                let slot = self.timers.entry(name).or_insert(Vec::new());
+                let slot = self.timers.entry(name).or_default();
                 slot.push(value.value);
             }
         }
@@ -145,14 +144,13 @@ impl Buckets {
     }
 }
 
-
 // Tests
 //
 #[cfg(test)]
 mod test {
-    use super::*;
     use super::super::metric::{Metric, MetricKind};
-    use time;
+    use super::*;
+    
 
     #[test]
     fn test_bad_messages() {
@@ -171,8 +169,8 @@ mod test {
         let mut buckets = Buckets::new();
         // duff value to ensure it changes.
         let original = time::strptime("2015-08-03 19:50:12", "%Y-%m-%d %H:%M:%S")
-                           .unwrap()
-                           .to_timespec();
+            .unwrap()
+            .to_timespec();
         buckets.last_message = original;
 
         let metric = Metric::new("some.metric", 1.0, MetricKind::Counter(1.0));
@@ -197,8 +195,10 @@ mod test {
         let metric = Metric::new("some.metric", 1.0, MetricKind::Counter(1.0));
         buckets.add(&metric);
 
-        assert!(buckets.counters.contains_key("some.metric"),
-                "Should contain the metric key");
+        assert!(
+            buckets.counters.contains_key("some.metric"),
+            "Should contain the metric key"
+        );
         assert_eq!(Some(&1.0), buckets.counters.get("some.metric"));
 
         // Increment counter
@@ -226,8 +226,10 @@ mod test {
         let mut buckets = Buckets::new();
         let metric = Metric::new("some.metric", 11.5, MetricKind::Gauge);
         buckets.add(&metric);
-        assert!(buckets.gauges.contains_key("some.metric"),
-                "Should contain the metric key");
+        assert!(
+            buckets.gauges.contains_key("some.metric"),
+            "Should contain the metric key"
+        );
         assert_eq!(Some(&11.5), buckets.gauges.get("some.metric"));
         assert_eq!(1, buckets.gauges().len());
         assert_eq!(0, buckets.counters().len());
@@ -238,8 +240,10 @@ mod test {
         let mut buckets = Buckets::new();
         let metric = Metric::new("some.metric", 11.5, MetricKind::Timer);
         buckets.add(&metric);
-        assert!(buckets.timers.contains_key("some.metric"),
-                "Should contain the metric key");
+        assert!(
+            buckets.timers.contains_key("some.metric"),
+            "Should contain the metric key"
+        );
         assert_eq!(Some(&vec![11.5]), buckets.timers.get("some.metric"));
 
         let metric_two = Metric::new("some.metric", 99.5, MetricKind::Timer);
@@ -247,10 +251,14 @@ mod test {
 
         let metric_three = Metric::new("other.metric", 811.5, MetricKind::Timer);
         buckets.add(&metric_three);
-        assert!(buckets.timers.contains_key("some.metric"),
-                "Should contain the metric key");
-        assert!(buckets.timers.contains_key("other.metric"),
-                "Should contain the metric key");
+        assert!(
+            buckets.timers.contains_key("some.metric"),
+            "Should contain the metric key"
+        );
+        assert!(
+            buckets.timers.contains_key("other.metric"),
+            "Should contain the metric key"
+        );
 
         assert_eq!(Some(&vec![11.5, 99.5]), buckets.timers.get("some.metric"));
         assert_eq!(Some(&vec![811.5]), buckets.timers.get("other.metric"));

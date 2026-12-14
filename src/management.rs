@@ -1,8 +1,7 @@
 use crate::buckets::Buckets;
-use std::net::TcpStream;
-use std::io::{BufReader, BufRead, Write};
 use std::fmt::Write as fmtWrite;
-
+use std::io::{BufRead, BufReader, Write};
+use std::net::TcpStream;
 
 /// Handle the management commands
 /// returning the response to send back.
@@ -13,10 +12,11 @@ pub fn exec(stream: TcpStream, buckets: &mut Buckets) {
     while !done {
         let mut buffer = String::new();
         let _ = reader.read_line(&mut buffer);
-        let command = buffer.split_whitespace()
-                            .next()
-                            .unwrap_or("")
-                            .to_lowercase();
+        let command = buffer
+            .split_whitespace()
+            .next()
+            .unwrap_or("")
+            .to_lowercase();
         let writer = reader.get_mut();
         let mut out = String::new();
 

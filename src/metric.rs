@@ -2,7 +2,6 @@
 ///
 use std::fmt;
 
-
 /// Enum of metric types
 pub enum MetricKind {
     Counter(f64), // sample rate
@@ -20,7 +19,6 @@ impl fmt::Debug for MetricKind {
     }
 }
 
-
 /// Error types for parsing Metrics from strings.
 ///
 #[derive(Debug)]
@@ -32,11 +30,10 @@ pub enum ParseError {
 impl fmt::Display for ParseError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            ParseError::SyntaxError(msg, col) => write!(f, "{}: {}", msg, col)
+            ParseError::SyntaxError(msg, col) => write!(f, "{}: {}", msg, col),
         }
     }
 }
-
 
 /// Metric value objects.
 ///
@@ -95,7 +92,10 @@ impl Metric {
             _ => "",
         };
         if name.is_empty() {
-            return Err(ParseError::SyntaxError("Metrics require a name.".to_owned(), idx));
+            return Err(ParseError::SyntaxError(
+                "Metrics require a name.".to_owned(),
+                idx,
+            ));
         }
 
         // Get the float val
@@ -105,7 +105,12 @@ impl Metric {
                 idx += pos + 1;
                 line[start..idx - 1].parse::<f64>().ok().unwrap()
             }
-            _ => return Err(ParseError::SyntaxError("Metrics require a value.".to_owned(), idx)),
+            _ => {
+                return Err(ParseError::SyntaxError(
+                    "Metrics require a value.".to_owned(),
+                    idx,
+                ));
+            }
         };
         let kind_name = match line[idx..].find('|') {
             Some(pos) => {
@@ -131,13 +136,16 @@ impl Metric {
                 };
                 MetricKind::Counter(rate)
             }
-            _ => return Err(ParseError::SyntaxError("Unknown metric type.".to_owned(), idx)),
+            _ => {
+                return Err(ParseError::SyntaxError(
+                    "Unknown metric type.".to_owned(),
+                    idx,
+                ));
+            }
         };
         Ok(Metric::new(name, value, kind))
     }
 }
-
-
 
 // Tests
 //
@@ -157,14 +165,14 @@ mod tests {
     fn test_metric_parse_invalid_no_name() {
         let res = Metric::parse("");
         assert!(res.is_err(), "Should have an error");
-        assert!(!res.is_ok(), "Should have an error");
+        assert!(res.is_err(), "Should have an error");
     }
 
     #[test]
     fn test_metric_parse_invalid_no_value() {
         let res = Metric::parse("foo:");
         assert!(res.is_err(), "Should have an error");
-        assert!(!res.is_ok(), "Should have an error");
+        assert!(res.is_err(), "Should have an error");
     }
 
     #[test]
@@ -182,21 +190,33 @@ mod tests {
     #[test]
     fn test_metric_valid() {
         let mut valid = HashMap::new();
-        valid.insert("foo.test:12.3|ms\n",
-                     Metric::new("foo.test", 12.3, MetricKind::Timer));
-        valid.insert("foo.test:12.3|ms",
-                     Metric::new("foo.test", 12.3, MetricKind::Timer));
-        valid.insert("test:18.123|g",
-                     Metric::new("test", 18.123, MetricKind::Gauge));
-        valid.insert("test:18.123|g",
-                     Metric::new("test", 18.123, MetricKind::Gauge));
-        valid.insert("thing.total:12|c",
-                     Metric::new("thing.total", 12.0, MetricKind::Counter(1.0)));
-        valid.insert("thing.total:5.6|c|@123",
-                     Metric::new("thing.total", 5.6, MetricKind::Counter(123.0)));
+        valid.insert(
+            "foo.test:12.3|ms\n",
+            Metric::new("foo.test", 12.3, MetricKind::Timer),
+        );
+        valid.insert(
+            "foo.test:12.3|ms",
+            Metric::new("foo.test", 12.3, MetricKind::Timer),
+        );
+        valid.insert(
+            "test:18.123|g",
+            Metric::new("test", 18.123, MetricKind::Gauge),
+        );
+        valid.insert(
+            "test:18.123|g",
+            Metric::new("test", 18.123, MetricKind::Gauge),
+        );
+        valid.insert(
+            "thing.total:12|c",
+            Metric::new("thing.total", 12.0, MetricKind::Counter(1.0)),
+        );
+        valid.insert(
+            "thing.total:5.6|c|@123",
+            Metric::new("thing.total", 5.6, MetricKind::Counter(123.0)),
+        );
 
         for (input, expected) in valid.iter() {
-            let result = Metric::parse(*input);
+            let result = Metric::parse(input);
             assert!(result.is_ok());
 
             let actual = result.ok().unwrap();
@@ -204,24 +224,26 @@ mod tests {
             assert_eq!(expected.value, actual[0].value);
 
             // TODO this is stupid, there must be a better way.
-            assert_eq!(format!("{:?}", expected.kind),
-                       format!("{:?}", actual[0].kind));
+            assert_eq!(
+                format!("{:?}", expected.kind),
+                format!("{:?}", actual[0].kind)
+            );
         }
     }
 
     #[test]
     fn test_metric_invalid() {
-        let invalid = vec!["",
-                           "metric",
-                           "metric|11:",
-                           "metric|12",
-                           "metric:13|",
-                           "metric:14|c@1",
-                           ":|@",
-                           ":1.0|c"];
+        let invalid = ["",
+            "metric",
+            "metric|11:",
+            "metric|12",
+            "metric:13|",
+            "metric:14|c@1",
+            ":|@",
+            ":1.0|c"];
         for input in invalid.iter() {
             println!("{:?}", input);
-            let result = Metric::parse(*input);
+            let result = Metric::parse(input);
             assert!(result.is_err());
         }
     }

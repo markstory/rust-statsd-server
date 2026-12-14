@@ -1,21 +1,20 @@
-use std::thread;
-use std::sync::mpsc::channel;
 use std::str;
+use std::sync::mpsc::channel;
+use std::thread;
 
 // Local module imports.
-mod metric;
-mod cli;
-mod server;
-mod buckets;
 mod backend;
+mod buckets;
+mod cli;
 mod management;
+mod metric;
 mod metric_processor;
+mod server;
 mod backends {
     pub mod console;
-    pub mod graphite;
     pub mod file;
+    pub mod graphite;
 }
-
 
 fn main() {
     let args = cli::parse_args();
@@ -36,12 +35,15 @@ fn main() {
 
     let mut buckets = buckets::Buckets::new();
 
-    println!("Starting statsd - {}",
-             time::at(buckets.start_time()).rfc822().to_string());
+    println!(
+        "Starting statsd - {}",
+        time::at(buckets.start_time()).rfc822()
+    );
     println!("Data server on 0.0.0.0:{}", args.flag_port);
-    println!("Admin server on {}:{}",
-             args.flag_admin_host,
-             args.flag_admin_port);
+    println!(
+        "Admin server on {}:{}",
+        args.flag_admin_host, args.flag_admin_port
+    );
 
     // Setup the UDP server which publishes events to the event channel
     let port = args.flag_port;
@@ -92,7 +94,8 @@ fn main() {
                                 buckets.add_bad_message();
                                 println!("Invalid metric: {}", err);
                             })
-                    }).map_err(|_err| {
+                    })
+                    .map_err(|_err| {
                         // non-utf8 data is also a bad message.
                         buckets.add_bad_message();
                     });
