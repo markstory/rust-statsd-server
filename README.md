@@ -76,6 +76,16 @@ This server tracks a few internal metrics:
 * `statsd.processing_time` How many ms were spent calculating derived metrics
   in the current flush cycle.
 
+## Local development
+
+### Sending metrics
+
+You can send metrics locally with netcat:
+
+```bash
+echo 'test.counter:1|c' | nc -u -w0 localhost 8125
+```
+
 
 ## Prior Art
 
