@@ -1,9 +1,10 @@
-import socket
-import subprocess
-from typing import Callable, Generator
-import pytest
 import os
 import os.path
+import socket
+import subprocess
+from collections.abc import Callable, Generator
+
+import pytest
 
 # Make typehints easier in tests.
 type ServerProcess = subprocess.Popen
@@ -11,7 +12,7 @@ type ClientSend = Callable[[bytes | str], None]
 
 
 @pytest.fixture
-def console_server(request) -> Generator[ServerProcess, None, None]:
+def console_server(request) -> Generator[ServerProcess]:
     """
     Run the statsd server in a subprocess.
     """
@@ -21,7 +22,7 @@ def console_server(request) -> Generator[ServerProcess, None, None]:
 
 
 @pytest.fixture
-def admin_server(request) -> Generator[ServerProcess, None, None]:
+def admin_server(request) -> Generator[ServerProcess]:
     """
     Run the statsd server in a subprocess
     with a slow flush interval
@@ -45,7 +46,7 @@ def run_server(interval: int = 1) -> ServerProcess:
 
 
 @pytest.fixture
-def client() -> Generator[ClientSend, None, None]:
+def client() -> Generator[ClientSend]:
     """
     Get a client stub that can be used
     to push metrics to the server.
@@ -65,7 +66,7 @@ def client() -> Generator[ClientSend, None, None]:
 
 
 @pytest.fixture
-def admin_client() -> Generator[TcpClient, None, None]:
+def admin_client() -> Generator[TcpClient]:
     """
     Get a client that connects
     to the management port.
@@ -77,7 +78,7 @@ def admin_client() -> Generator[TcpClient, None, None]:
     client.close()
 
 
-class TcpClient(object):
+class TcpClient:
     def __init__(self, host: str, port: int) -> None:
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.sock = sock
