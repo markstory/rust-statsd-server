@@ -42,8 +42,14 @@ impl Backend for File {
         for (key, value) in buckets.timer_data().iter() {
             buffer.push(fmt_line(&now, key, "ms", value));
         }
-        let res = fs::File::open(self.file_path.clone());
-        if let Ok(mut fp) = res {
+
+        let file_res = match fs::exists(&self.file_path) {
+            Ok(true) => fs::File::options().append(true).open(&self.file_path),
+            Ok(false) => fs::File::create(&self.file_path),
+            Err(_) => fs::File::create(&self.file_path),
+        };
+        if let Ok(mut fp) = file_res {
+            println!("write file");
             // TODO handle errors/log failures.
             let _ = fp.write(buffer.join("\n").as_bytes());
         }
