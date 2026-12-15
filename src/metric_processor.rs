@@ -20,7 +20,11 @@ pub fn process(buckets: &mut Buckets) {
 
         let len = v.len() as f64;
         let sum = v.iter().fold(0.0, |sum, x| sum + x);
-        let mean = sum / len;
+        let mean = if len > 0.0 {
+            sum / len
+        } else {
+            0.0
+        };
 
         // Get population standard deviation
         let sum_diff = v.iter().fold(0.0, |sum, x| sum + (x - mean).powi(2));
@@ -29,8 +33,8 @@ pub fn process(buckets: &mut Buckets) {
         let median = percentile(&v, 0.5);
         let upper_95 = percentile(&v, 0.95);
 
-        timer_data.insert(format!("{}.min", key), v[0]);
-        timer_data.insert(format!("{}.max", key), v[v.len() - 1]);
+        timer_data.insert(format!("{}.min", key), *v.first().unwrap_or(&0.0));
+        timer_data.insert(format!("{}.max", key), *v.last().unwrap_or(&0.0));
         timer_data.insert(format!("{}.count", key), len);
         timer_data.insert(format!("{}.mean", key), mean);
         timer_data.insert(format!("{}.median", key), median);
@@ -52,12 +56,14 @@ pub fn process(buckets: &mut Buckets) {
 /// If vector has an even length, two values will be
 /// averaged together.
 fn percentile(values: &[f64], tile: f64) -> f64 {
-    let len = values.len() as f64;
-    let index = (len * tile) as usize;
-    if values.len().is_multiple_of(2) {
+    let len = values.len();
+    let index = (len as f64 * tile) as usize;
+    if len.is_multiple_of(2) && values.get(index).is_some() {
         (values[index - 1] + values[index]) / 2.0
-    } else {
+    } else if values.get(index).is_some() {
         values[index]
+    } else {
+        0.0
     }
 }
 
@@ -113,10 +119,38 @@ mod test {
     }
 
     #[test]
+    fn test_process_timer_data_empty_timer() {
+        let mut buckets = Buckets::new();
+        buckets.add(&Metric::new("view.duration", 13.1, MetricKind::Timer));
+
+        process(&mut buckets);
+        assert_float(
+            "13.100",
+            buckets.timer_data().get("view.duration.mean").unwrap()
+        );
+
+        // Reset the buckets and collect aggregates with no values.
+        buckets.reset();
+        process(&mut buckets);
+        assert_float(
+            "0.000",
+            buckets.timer_data().get("view.duration.mean").unwrap()
+        );
+        assert_float(
+            "0.000",
+            buckets.timer_data().get("view.duration.min").unwrap()
+        );
+        assert_float(
+            "0.000",
+            buckets.timer_data().get("view.duration.max").unwrap()
+        );
+    }
+
+    #[test]
     fn test_set_internal_metrics() {
         let mut buckets = make_buckets();
-        process(&mut buckets);
 
+        process(&mut buckets);
         assert_eq!(Some(&0.0), buckets.counters().get("statsd.processing_time"));
     }
 }
