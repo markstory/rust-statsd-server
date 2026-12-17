@@ -20,11 +20,7 @@ pub fn process(buckets: &mut Buckets) {
 
         let len = v.len() as f64;
         let sum = v.iter().fold(0.0, |sum, x| sum + x);
-        let mean = if len > 0.0 {
-            sum / len
-        } else {
-            0.0
-        };
+        let mean = if len > 0.0 { sum / len } else { 0.0 };
 
         // Get population standard deviation
         let sum_diff = v.iter().fold(0.0, |sum, x| sum + (x - mean).powi(2));
@@ -126,7 +122,7 @@ mod test {
         process(&mut buckets);
         assert_float(
             "13.100",
-            buckets.timer_data().get("view.duration.mean").unwrap()
+            buckets.timer_data().get("view.duration.mean").unwrap(),
         );
 
         // Reset the buckets and collect aggregates with no values.
@@ -134,15 +130,15 @@ mod test {
         process(&mut buckets);
         assert_float(
             "0.000",
-            buckets.timer_data().get("view.duration.mean").unwrap()
+            buckets.timer_data().get("view.duration.mean").unwrap(),
         );
         assert_float(
             "0.000",
-            buckets.timer_data().get("view.duration.min").unwrap()
+            buckets.timer_data().get("view.duration.min").unwrap(),
         );
         assert_float(
             "0.000",
-            buckets.timer_data().get("view.duration.max").unwrap()
+            buckets.timer_data().get("view.duration.max").unwrap(),
         );
     }
 
