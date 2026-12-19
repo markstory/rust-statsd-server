@@ -49,9 +49,14 @@ impl Backend for File {
             Err(_) => fs::File::create(&self.file_path),
         };
         if let Ok(mut fp) = file_res {
-            println!("write file");
-            // TODO handle errors/log failures.
-            let _ = fp.write(buffer.join("\n").as_bytes());
+            let write_res = fp.write(buffer.join("\n").as_bytes());
+            if let Err(err) = write_res {
+                let path = &self.file_path;
+                println!("Could not flush metrics to {path}: {err:?}");
+            }
+        } else {
+            let path = &self.file_path;
+            println!("Could not flush metrics to {path}");
         }
     }
 }
