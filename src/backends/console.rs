@@ -6,7 +6,7 @@ use time;
 pub struct Console;
 
 impl Console {
-    /// Create a Console formatter that prints to stdout
+    /// Create a Console backend that prints metrics to stdout
     ///
     /// # Examples
     ///

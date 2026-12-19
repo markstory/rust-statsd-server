@@ -12,13 +12,15 @@ pub struct Graphite {
 }
 
 impl Graphite {
-    /// Create a Graphite formatter
+    /// Create a Graphite exporter
     ///
     /// # Examples
     ///
     /// ```
     /// let graph = Graphite::new(host, port);
     /// ```
+    ///
+    /// When metrics are flushed, they are flushed to the configured host/port
     pub fn new(host: &str, port: u16) -> Graphite {
         let ip = Ipv4Addr::from_str(host).unwrap();
         let addr = SocketAddrV4::new(ip, port);
