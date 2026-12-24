@@ -14,19 +14,15 @@ mod backends {
     pub mod console;
     pub mod file;
     pub mod graphite;
+
+    #[cfg(feature = "sqlite")]
+    pub mod sqlite;
 }
 
 fn main() {
     let args = cli::parse_args();
 
-    let mut backends = backend::factory(
-        &args.flag_console,
-        &args.flag_graphite,
-        &args.flag_file,
-        &args.flag_graphite_host,
-        &args.flag_graphite_port,
-        &args.flag_file_path,
-    );
+    let mut backends = backend::factory(&args);
 
     let (event_send, event_recv) = channel();
     let flush_send = event_send.clone();
