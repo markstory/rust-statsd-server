@@ -1,10 +1,10 @@
-use crate::cli::Args;
 use crate::backends::console;
 use crate::backends::file;
 use crate::backends::graphite;
 #[cfg(feature = "sqlite")]
 use crate::backends::sqlite;
 use crate::buckets::Buckets;
+use crate::cli::Args;
 
 /// Defines the interface that backends use to publish
 /// metrics to their storage system.
@@ -34,10 +34,14 @@ pub fn factory(args: &Args) -> Box<[Box<dyn Backend>]> {
     }
     if args.flag_sqlite {
         #[cfg(feature = "sqlite")]
-        backends.push(Box::new(sqlite::Sqlite::new(args.flag_sqlite_path.to_owned())));
-        
+        backends.push(Box::new(sqlite::Sqlite::new(
+            args.flag_sqlite_path.to_owned(),
+        )));
+
         #[cfg(not(feature = "sqlite"))]
-        println!("Cannot use SQLite backend as application was not compiled with --features=sqlite");
+        println!(
+            "Cannot use SQLite backend as application was not compiled with --features=sqlite"
+        );
     }
     backends.into_boxed_slice()
 }

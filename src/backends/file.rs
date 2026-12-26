@@ -25,13 +25,13 @@ impl File {
 }
 
 /// Print a single stats line.
-fn fmt_line(now: &time::Timespec, key: &str, kind: &str, value: &f64) -> String {
-    format!("{:?},{},{},{}", now, key, kind, value)
+fn fmt_line(now: &i64, key: &str, kind: &str, value: &f64) -> String {
+    format!("{},{},{},{}", now, key, kind, value)
 }
 
 impl Backend for File {
     fn flush_buckets(&mut self, buckets: &Buckets) {
-        let now = time::get_time();
+        let now = time::get_time().sec;
         let mut buffer = Vec::new();
         for (key, value) in buckets.counters().iter() {
             buffer.push(fmt_line(&now, key, "c", value));
