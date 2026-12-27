@@ -125,7 +125,6 @@ impl Backend for Sqlite {
 
             // TODO insert in small batches (32 param max)
             for row in &mut buffer[start..end] {
-                println!("save row {:?}", row);
                 stmt.execute(params![row.0, row.1, row.2, row.3])
                     .expect("Failed to insert");
             }
