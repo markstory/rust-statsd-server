@@ -72,7 +72,7 @@ test: test-rs test-integration ## Run all tests
 .PHONY: test
 
 test-rs: ## Run rust unit tests
-	cargo test
+	cargo test --features=sqlite
 .PHONY: test-rs
 
 test-integration: build-rs
