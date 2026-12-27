@@ -131,3 +131,59 @@ impl Backend for Sqlite {
         }
     }
 }
+
+#[cfg(test)]
+mod test {
+    use rusqlite::fallible_streaming_iterator::FallibleStreamingIterator;
+    use crate::buckets::Buckets;
+    use crate::metric::{Metric, MetricKind};
+    use crate::metric_processor::process;
+    use super::*;
+
+    fn make_buckets() -> Buckets {
+        let mut buckets = Buckets::new();
+        let m1 = Metric::new("test.counter", 1.0, MetricKind::Counter(1.0));
+        let m2 = Metric::new("test.gauge", 3.211, MetricKind::Gauge);
+
+        let m3 = Metric::new("test.timer", 12.101, MetricKind::Timer);
+        let m4 = Metric::new("test.timer", 1.101, MetricKind::Timer);
+        let m5 = Metric::new("test.timer", 3.101, MetricKind::Timer);
+        buckets.add(&m1);
+        buckets.add(&m2);
+        buckets.add(&m3);
+        buckets.add(&m4);
+        buckets.add(&m5);
+        process(&mut buckets);
+        buckets
+    }
+
+    fn database_path() -> String {
+        let timestamp = time::get_time();
+        format!(
+            "/tmp/rust-statsd-server-metrics-{}",
+            timestamp.sec
+        )
+    }
+
+    #[test]
+    fn test_format_buckets_no_timers() {
+        let path = database_path();
+        let buckets = make_buckets();
+        let mut sqlite = Sqlite::new(path.clone());
+        sqlite.flush_buckets(&buckets);
+
+        let connection = Connection::open(path).expect("failed to open db");
+        let mut stmt = connection.prepare("SELECT * FROM statsd_metrics WHERE metric_name = ?1").expect("Could not create a statement");
+        let rows = stmt.query(["test.counter"]).expect("Failed to run query");
+        assert_eq!(1, rows.count().unwrap());
+
+        let rows = stmt.query(["test.gauge"]).expect("Failed to run query");
+        assert_eq!(1, rows.count().unwrap());
+
+        let rows = stmt.query(["test.timer.max"]).expect("Failed to run query");
+        assert_eq!(1, rows.count().unwrap());
+
+        let rows = stmt.query(["test.timer.mean"]).expect("Failed to run query");
+        assert_eq!(1, rows.count().unwrap());
+    }
+}
