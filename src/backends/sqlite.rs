@@ -39,42 +39,43 @@ impl Sqlite {
             panic!("Failed to create sqlite connection {:?}", err);
         }
         let mut conn = res.unwrap();
-        self.create_schema(&mut conn);
+        create_schema(&mut conn);
         self.connection = Some(conn);
 
         self.connection.as_ref().unwrap()
     }
 
-    fn create_schema(&self, connection: &mut Connection) {
-        let table_exists = connection.table_exists(None, "statsd_metrics");
-        let create_table = match table_exists {
-            // Table exists.
-            Ok(exists) => !exists,
-            Err(err) => {
-                panic!(
-                    "Failed to check if the statsd_metrics table exists {:?}",
-                    err
-                );
-            }
-        };
-        if create_table {
-            let create_table_res = connection.execute(
-                "CREATE TABLE stastd_metrics (
-                    bucket_timestamp INTEGER NOT NULL,
-                    metric_name TEXT NOT NULL,
-                    metric_kind TEXT NOT NULL,
-                    value REAL NOT null,
-                    PRIMARY KEY (bucket_timestamp, metric_name, metric_kind)
-                ) STRICT;
-                ",
-                [],
+}
+
+fn create_schema(connection: &mut Connection) {
+    let table_exists = connection.table_exists(None, "statsd_metrics");
+    let create_table = match table_exists {
+        // Table exists.
+        Ok(exists) => !exists,
+        Err(err) => {
+            panic!(
+                "Failed to check if the statsd_metrics table exists {:?}",
+                err
             );
-            match create_table_res {
-                Ok(_updated) => println!("Initialized schema for sqlite"),
-                Err(err) => {
-                    println!("ERROR: Could not initialize schema for sqlite {:?}", err);
-                    panic!("Could not create schema for sqlite storage");
-                }
+        }
+    };
+    if create_table {
+        let create_table_res = connection.execute(
+            "CREATE TABLE stastd_metrics (
+                bucket_timestamp INTEGER NOT NULL,
+                metric_name TEXT NOT NULL,
+                metric_kind TEXT NOT NULL,
+                value REAL NOT null,
+                PRIMARY KEY (bucket_timestamp, metric_name, metric_kind)
+            ) STRICT;
+            ",
+            [],
+        );
+        match create_table_res {
+            Ok(_updated) => println!("Initialized schema for sqlite"),
+            Err(err) => {
+                println!("ERROR: Could not initialize schema for sqlite {:?}", err);
+                panic!("Could not create schema for sqlite storage");
             }
         }
     }
