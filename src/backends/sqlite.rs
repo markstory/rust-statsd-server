@@ -61,7 +61,7 @@ fn create_schema(connection: &mut Connection) {
     };
     if create_table {
         let create_table_res = connection.execute(
-            "CREATE TABLE stastd_metrics (
+            "CREATE TABLE statsd_metrics (
                 bucket_timestamp INTEGER NOT NULL,
                 metric_name TEXT NOT NULL,
                 metric_kind TEXT NOT NULL,
@@ -98,13 +98,20 @@ impl Backend for Sqlite {
         }
         let batch_size = 50;
         let rows = buffer.len();
-        let batches = rows / batch_size;
+        let batches = (rows / batch_size) + 1;
         let offset = 0;
 
         // TODO implement batching & transactions
         for _ in 0..batches {
             let start = offset;
-            let end = offset + batch_size;
+            if buffer.get(start).is_none() {
+                break;
+            }
+            let end = if buffer.get(offset + batch_size).is_some() {
+                offset + batch_size
+            } else {
+                buffer.len()
+            };
 
             // TODO handle conflicts with upsert.
             let query = String::from(
@@ -118,6 +125,7 @@ impl Backend for Sqlite {
 
             // TODO insert in small batches (32 param max)
             for row in &mut buffer[start..end] {
+                println!("save row {:?}", row);
                 stmt.execute(params![row.0, row.1, row.2, row.3])
                     .expect("Failed to insert");
             }
