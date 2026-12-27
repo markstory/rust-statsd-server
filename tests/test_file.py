@@ -1,5 +1,5 @@
-import time
 import pathlib
+import time
 
 from tests.conftest import ClientSend, ServerProcess
 

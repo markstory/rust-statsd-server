@@ -44,7 +44,6 @@ impl Sqlite {
 
         self.connection.as_ref().unwrap()
     }
-
 }
 
 fn create_schema(connection: &mut Connection) {
@@ -134,11 +133,11 @@ impl Backend for Sqlite {
 
 #[cfg(test)]
 mod test {
-    use rusqlite::fallible_streaming_iterator::FallibleStreamingIterator;
+    use super::*;
     use crate::buckets::Buckets;
     use crate::metric::{Metric, MetricKind};
     use crate::metric_processor::process;
-    use super::*;
+    use rusqlite::fallible_streaming_iterator::FallibleStreamingIterator;
 
     fn make_buckets() -> Buckets {
         let mut buckets = Buckets::new();
@@ -159,10 +158,7 @@ mod test {
 
     fn database_path() -> String {
         let timestamp = time::get_time();
-        format!(
-            "/tmp/rust-statsd-server-metrics-{}",
-            timestamp.sec
-        )
+        format!("/tmp/rust-statsd-server-metrics-{}", timestamp.sec)
     }
 
     #[test]
@@ -173,7 +169,9 @@ mod test {
         sqlite.flush_buckets(&buckets);
 
         let connection = Connection::open(path).expect("failed to open db");
-        let mut stmt = connection.prepare("SELECT * FROM statsd_metrics WHERE metric_name = ?1").expect("Could not create a statement");
+        let mut stmt = connection
+            .prepare("SELECT * FROM statsd_metrics WHERE metric_name = ?1")
+            .expect("Could not create a statement");
         let rows = stmt.query(["test.counter"]).expect("Failed to run query");
         assert_eq!(1, rows.count().unwrap());
 
@@ -183,7 +181,9 @@ mod test {
         let rows = stmt.query(["test.timer.max"]).expect("Failed to run query");
         assert_eq!(1, rows.count().unwrap());
 
-        let rows = stmt.query(["test.timer.mean"]).expect("Failed to run query");
+        let rows = stmt
+            .query(["test.timer.mean"])
+            .expect("Failed to run query");
         assert_eq!(1, rows.count().unwrap());
     }
 }
