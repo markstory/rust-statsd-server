@@ -14,7 +14,7 @@ dist:
 	mkdir -p $(DIST)
 
 build-rs: ## Build a debug build of the application
-	cargo build
+	cargo build --all-features
 .PHONY: build-rs
 
 target/release/statsd: src/*.rs
@@ -72,7 +72,7 @@ test: test-rs test-integration ## Run all tests
 .PHONY: test
 
 test-rs: ## Run rust unit tests
-	cargo test --features=sqlite
+	cargo test --all-features
 .PHONY: test-rs
 
 test-integration: build-rs
