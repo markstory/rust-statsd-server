@@ -52,6 +52,7 @@ that much. To enable one or both backends use the CLI flags:
 --console    Enable the console backend.
 --graphite   Enable the graphite backend.
 --file       Enable the file backend.
+--sqlite     Enable the sqlite backend.
 ```
 
 The console backend simply emits all metrics to stdout. The graphite backend has
@@ -62,8 +63,11 @@ additional options for defining where graphite/carbon runs:
 --graphite-host=<p>   The host graphite/carbon is running on. [default: 127.0.0.1]
 ```
 
-The file backend takes a path to save metrics into. Metrics are saved as newline 
+The `file` backend takes `--file-path` with a path to save metrics into. Metrics are saved as newline 
 separated values. Each line contains comma separated fields for timestamp, metric and value.
+
+The `sqlite` backend takes `--sqlite-path` which is a path to a SQLite database where metrics
+are saved.
 
 ## Internal metrics
 
