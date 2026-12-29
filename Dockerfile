@@ -22,7 +22,7 @@ WORKDIR /app
 
 RUN groupadd statsd-server --gid 1000 && useradd --gid statsd-server --uid 1000 statsd-server
 
-COPY --from=build /app/target/release/statsd-server /app/statsd
+COPY --from=build /app/target/release/statsd /app/statsd
 
 # For the inbound metrics
 EXPOSE 8125
