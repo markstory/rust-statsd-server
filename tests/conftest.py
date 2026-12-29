@@ -36,6 +36,19 @@ def file_server(
 
 
 @pytest.fixture
+def sqlite_server(
+    request, tmp_path: pathlib.Path
+) -> Generator[tuple[ServerProcess, pathlib.Path]]:
+    """
+    Run the statsd server in a subprocess using the statsd engine
+    """
+    metrics_db = tmp_path / "metrics.sqlite"
+    server = run_server(interval=1, sqlite_path=str(metrics_db))
+    yield (server, metrics_db)
+    server.kill()
+
+
+@pytest.fixture
 def admin_server(request) -> Generator[ServerProcess]:
     """
     Run the statsd server in a subprocess
@@ -46,11 +59,13 @@ def admin_server(request) -> Generator[ServerProcess]:
     server.kill()
 
 
-def run_server(interval: int = 1, file_path: str | None = None) -> ServerProcess:
+def run_server(interval: int = 1, file_path: str | None = None, sqlite_path: str | None = None) -> ServerProcess:
     executable = os.path.join(os.path.dirname(__file__), "..", "target/debug/statsd")
     command = [executable, "--console", "--flush-interval", str(interval)]
     if file_path:
         command.extend(["--file", "--file-path", file_path])
+    if sqlite_path:
+        command.extend(["--sqlite", "--sqlite-path", sqlite_path])
     process = subprocess.Popen(
         command,
         stdin=subprocess.PIPE,
