@@ -59,7 +59,9 @@ def admin_server(request) -> Generator[ServerProcess]:
     server.kill()
 
 
-def run_server(interval: int = 1, file_path: str | None = None, sqlite_path: str | None = None) -> ServerProcess:
+def run_server(
+    interval: int = 1, file_path: str | None = None, sqlite_path: str | None = None
+) -> ServerProcess:
     executable = os.path.join(os.path.dirname(__file__), "..", "target/debug/statsd")
     command = [executable, "--console", "--flush-interval", str(interval)]
     if file_path:

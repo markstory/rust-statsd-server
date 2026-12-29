@@ -20,10 +20,17 @@ def test_sqlite_output(
     cur = conn.cursor()
     stmt = cur.execute("SELECT DISTINCT metric_name FROM statsd_metrics")
     expected_names = {
-        "some.counter", "some.gauge", "statsd.processing_time",
-        "some.timer.mean", "some.timer.min", "some.timer.max",
-        "some.timer.p99", "some.timer.count", "some.timer.median",
-        "some.timer.stddev", "some.timer.upper_95",
+        "some.counter",
+        "some.gauge",
+        "statsd.processing_time",
+        "some.timer.mean",
+        "some.timer.min",
+        "some.timer.max",
+        "some.timer.p99",
+        "some.timer.count",
+        "some.timer.median",
+        "some.timer.stddev",
+        "some.timer.upper_95",
     }
     for row in stmt.fetchall():
         assert row[0] in expected_names, f"Unexpected metric name {row}"
