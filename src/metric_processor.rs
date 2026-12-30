@@ -24,7 +24,11 @@ pub fn process(buckets: &mut Buckets) {
 
         // Get population standard deviation
         let sum_diff = v.iter().fold(0.0, |sum, x| sum + (x - mean).powi(2));
-        let stddev = (sum_diff / len).sqrt();
+        let stddev = if len > 0.0 {
+            (sum_diff / len).sqrt()
+        } else {
+            0.0
+        };
 
         let median = percentile(&v, 0.5);
         let upper_95 = percentile(&v, 0.95);
