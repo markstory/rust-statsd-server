@@ -138,7 +138,7 @@ impl Metric {
             }
             _ => {
                 return Err(ParseError::SyntaxError(
-                    "Unknown metric type.".to_owned(),
+                    format!("Unknown metric type. {}", line),
                     idx,
                 ));
             }
