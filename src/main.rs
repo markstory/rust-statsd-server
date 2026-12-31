@@ -80,6 +80,9 @@ fn main() {
                 // Create the metric and push it into the buckets.
                 let _ = str::from_utf8(&buf)
                     .map(|val| {
+                        // TODO figure out what to do when packets contain partial metric lines.
+                        // From a test with an application, the other half of the metric line was
+                        // never sent.
                         metric::Metric::parse(val)
                             .map(|metrics| {
                                 for metric in metrics.iter() {
@@ -87,12 +90,13 @@ fn main() {
                                 }
                             })
                             .map_err(|err| {
-                                buckets.add_bad_message();
                                 println!("Invalid metric: {}", err);
+                                buckets.add_bad_message();
                             })
                     })
-                    .map_err(|_err| {
+                    .map_err(|err| {
                         // non-utf8 data is also a bad message.
+                        println!("recieved bad data: {}", err);
                         buckets.add_bad_message();
                     });
             }
