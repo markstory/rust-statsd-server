@@ -7,6 +7,7 @@ pub enum MetricKind {
     Counter(f64), // sample rate
     Gauge,
     Timer,
+    Histogram,
 }
 
 impl fmt::Debug for MetricKind {
@@ -14,6 +15,7 @@ impl fmt::Debug for MetricKind {
         match *self {
             MetricKind::Gauge => write!(f, "Gauge"),
             MetricKind::Timer => write!(f, "Timer"),
+            MetricKind::Histogram => write!(f, "Histogram"),
             MetricKind::Counter(s) => write!(f, "Counter(s={})", s),
         }
     }
@@ -60,6 +62,9 @@ impl Metric {
     ///
     /// - `<str:metric_name>:<f64:value>|<str:type>`
     /// - `<str:metric_name>:<f64:value>|c|@<f64:sample_rate>`
+    /// - `<str:metric_name>:<f64:value>|c|#<tags>`
+    ///
+    /// Tags on metrics are not currently parsed or stored.
     ///
     /// Multiple metrics can be sent in a single UDP packet
     /// separated by newlines.
@@ -125,6 +130,7 @@ impl Metric {
         // to get types to match
         let kind = match &*kind_name {
             "ms" => MetricKind::Timer,
+            "h" => MetricKind::Histogram,
             "g" => MetricKind::Gauge,
             "c" => {
                 let rate: f64 = match line[idx..].find('@') {
@@ -158,6 +164,7 @@ mod tests {
     fn test_metric_kind_debug_fmt() {
         assert_eq!("Gauge", format!("{:?}", MetricKind::Gauge));
         assert_eq!("Timer", format!("{:?}", MetricKind::Timer));
+        assert_eq!("Histogram", format!("{:?}", MetricKind::Histogram));
         assert_eq!("Counter(s=6)", format!("{:?}", MetricKind::Counter(6.0)));
     }
 
@@ -213,6 +220,10 @@ mod tests {
         valid.insert(
             "thing.total:5.6|c|@123",
             Metric::new("thing.total", 5.6, MetricKind::Counter(123.0)),
+        );
+        valid.insert(
+            "thing.histo:12.3|h\n",
+            Metric::new("thing.histo", 12.3, MetricKind::Histogram),
         );
 
         for (input, expected) in valid.iter() {

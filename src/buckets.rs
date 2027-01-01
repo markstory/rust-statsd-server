@@ -71,6 +71,10 @@ impl Buckets {
                 let slot = self.timers.entry(name).or_default();
                 slot.push(value.value);
             }
+            MetricKind::Histogram => {
+                let slot = self.timers.entry(name).or_default();
+                slot.push(value.value);
+            }
         }
         self.last_message = time::get_time();
         self.total_messages += 1;
@@ -98,12 +102,12 @@ impl Buckets {
         &self.gauges
     }
 
-    /// Get the timers as a borrowed reference.
+    /// Get the timers and histograms as a borrowed reference.
     pub fn timers(&self) -> &HashMap<String, Vec<f64>> {
         &self.timers
     }
 
-    /// Get the calculated timer data as a borrowed reference.
+    /// Get the calculated timer and histogram data as a borrowed reference.
     pub fn timer_data(&self) -> &HashMap<String, f64> {
         &self.timer_data
     }
