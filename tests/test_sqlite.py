@@ -13,6 +13,7 @@ def test_sqlite_output(
     client("some.counter:1.23|c")
     client("some.timer:3.14|ms")
     client("some.gauge:67|g")
+    client("some.histo:89|h")
     time.sleep(2)
 
     server.kill()
@@ -31,6 +32,14 @@ def test_sqlite_output(
         "some.timer.median",
         "some.timer.stddev",
         "some.timer.upper_95",
+        "some.histo.mean",
+        "some.histo.min",
+        "some.histo.max",
+        "some.histo.p99",
+        "some.histo.count",
+        "some.histo.median",
+        "some.histo.stddev",
+        "some.histo.upper_95",
     }
     for row in stmt.fetchall():
         assert row[0] in expected_names, f"Unexpected metric name {row}"
